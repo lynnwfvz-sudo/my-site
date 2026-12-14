@@ -1,0 +1,3189 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Creamy Diary · 粉色奶油風旅行相簿</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <style>
+    /* ==================== 1. 粉色奶油風設計系統 (100% 自包含原生 CSS) ==================== */
+    :root {
+      --bg-cream: #FFF8F6;
+      --bg-cream-soft: #FDF1EE;
+      --bg-card: #FFFFFF;
+      --border-pink: #F4D9DC;
+      --border-pink-strong: #EBB8C0;
+      --pink-primary: #E88D9A;
+      --pink-deep: #D97282;
+      --pink-soft: #FCE8EC;
+      --pink-tint: #FFF0F3;
+      --text-cocoa: #4A3538;
+      --text-muted: #8C7276;
+      --text-light: #B2999D;
+      --success-green: #2F7D5B;
+      --danger-red: #D6455D;
+      --shadow-cream: 0 8px 24px -6px rgba(217, 114, 130, 0.14);
+      --shadow-card: 0 4px 16px rgba(74, 53, 56, 0.05);
+      --radius-xl: 24px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
+      --radius-pill: 9999px;
+      --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      --font-serif: 'Playfair Display', 'Noto Serif TC', Georgia, serif;
+      --font-hand: 'Caveat', 'Noto Sans TC', cursive;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: #F7ECEA;
+      color: var(--text-cocoa);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 單欄置中手札容器 */
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--bg-cream);
+      box-shadow: 0 0 40px rgba(74, 53, 56, 0.08);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 頂部導覽列 */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 248, 246, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-pink);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--pink-primary), var(--pink-deep));
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: var(--shadow-cream);
+      flex-shrink: 0;
+    }
+
+    .brand-titles {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-titles h1,
+    .brand-titles h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-cocoa);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-line {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-ok { color: var(--success-green); }
+    .status-warn { color: #B86E14; }
+    .status-err { color: var(--danger-red); }
+
+    /* 按鈕樣式系統 */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pink-primary), var(--pink-deep));
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: var(--shadow-cream);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      flex-shrink: 0;
+    }
+    .btn-primary:active {
+      transform: scale(0.95);
+    }
+
+    .btn-soft {
+      background: var(--pink-soft);
+      color: var(--pink-deep);
+      border: 1px solid var(--border-pink);
+      border-radius: var(--radius-pill);
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .btn-soft:active {
+      transform: scale(0.96);
+      background: #F9D6DD;
+    }
+
+    .btn-ghost {
+      background: #FFFFFF;
+      color: var(--text-cocoa);
+      border: 1px solid var(--border-pink);
+      border-radius: var(--radius-pill);
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn-ghost:active {
+      transform: scale(0.96);
+    }
+
+    .btn-danger {
+      background: var(--danger-red);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: var(--font-sans);
+      cursor: pointer;
+    }
+
+    .btn-block {
+      width: 100%;
+      padding: 13px 18px;
+      font-size: 14px;
+      border-radius: var(--radius-lg);
+    }
+
+    /* 主內容區塊 */
+    .main-content {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 首頁歡迎與新增國家卡片 */
+    .hero-banner {
+      background: linear-gradient(135deg, #FFE8EC 0%, #FFF5F3 55%, #FCE2E7 100%);
+      border: 1px solid var(--border-pink);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: var(--shadow-cream);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: #FFFFFF;
+      color: var(--pink-deep);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-pink);
+      margin-bottom: 6px;
+    }
+
+    .hero-banner h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-cocoa);
+    }
+
+    .hero-banner p {
+      margin: 4px 0 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .btn-add-country {
+      background: #FFFFFF;
+      border: 2px dashed var(--border-pink-strong);
+      border-radius: var(--radius-lg);
+      color: var(--pink-deep);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-card);
+    }
+    .btn-add-country:active {
+      transform: scale(0.95);
+    }
+
+    /* 備份匯出與匯入工具列 */
+    .backup-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-pink);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .backup-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .backup-info-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-cocoa);
+      margin: 0;
+    }
+
+    .backup-info-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin: 2px 0 0 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .backup-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* 國家相簿卡片列表 */
+    .countries-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .country-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-pink);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-cream);
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.16s ease;
+    }
+    .country-card:active {
+      transform: scale(0.985);
+    }
+
+    .country-cover-wrap {
+      position: relative;
+      width: 100%;
+      height: 176px;
+      background: var(--pink-soft);
+      overflow: hidden;
+    }
+
+    .country-cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .country-cover-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(74, 53, 56, 0.65) 0%, rgba(74, 53, 56, 0.08) 55%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .country-card-tools {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 6px;
+      z-index: 5;
+    }
+
+    .icon-circle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      background: rgba(255, 248, 246, 0.9);
+      color: var(--text-cocoa);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .icon-circle-btn.del {
+      color: var(--danger-red);
+    }
+
+    .country-card-caption {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      color: #FFFFFF;
+      pointer-events: none;
+    }
+
+    .country-card-caption h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .country-card-caption p {
+      margin: 3px 0 0 0;
+      font-size: 12px;
+      opacity: 0.92;
+    }
+
+    .country-card-footer {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: #FFFFFF;
+    }
+
+    .badge-pill {
+      background: var(--pink-tint);
+      color: var(--pink-deep);
+      border: 1px solid var(--border-pink);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    /* 長按 2 秒刪除進度遮罩 */
+    .longpress-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(214, 69, 93, 0.22);
+      backdrop-filter: blur(2px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 15;
+      pointer-events: none;
+    }
+    .longpress-overlay.active {
+      display: flex;
+    }
+    .longpress-badge {
+      background: rgba(74, 53, 56, 0.92);
+      color: #FFFFFF;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    }
+
+    /* 四大功能分頁導覽列 */
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--bg-cream-soft);
+      padding: 6px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-pink);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px 4px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: var(--pink-deep);
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-pink);
+    }
+
+    /* 通用奶油卡片與表單 */
+    .cream-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-pink);
+      border-radius: var(--radius-xl);
+      padding: 15px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-title {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-cocoa);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cream-input,
+    .cream-textarea {
+      width: 100%;
+      background: var(--bg-cream);
+      border: 1px solid var(--border-pink);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text-cocoa);
+      font-family: var(--font-sans);
+      outline: none;
+    }
+    .cream-input:focus,
+    .cream-textarea:focus {
+      border-color: var(--pink-primary);
+      background: #FFFFFF;
+    }
+
+    .cream-textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .form-row {
+      margin-bottom: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-cocoa);
+      margin-bottom: 5px;
+    }
+
+    /* 動態牆貼文列表 */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .feed-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-pink);
+      border-radius: var(--radius-xl);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .feed-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .feed-photos-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin: 8px 0;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .feed-photos-grid.single {
+      grid-template-columns: 1fr;
+    }
+
+    .feed-photos-grid img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      display: block;
+      border-radius: 12px;
+    }
+    .feed-photos-grid.single img {
+      height: 240px;
+    }
+
+    .feed-caption {
+      margin: 8px 0 0 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text-cocoa);
+      white-space: pre-wrap;
+    }
+
+    .upload-thumbs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .thumb-box {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-pink);
+    }
+    .thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .thumb-remove {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(74, 53, 56, 0.8);
+      color: #FFFFFF;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    /* ==================== IG 限時動態 9:16 畫布與 8 種風格 ==================== */
+    .chip-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chip-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip-btn {
+      white-space: nowrap;
+      border: 1px solid var(--border-pink);
+      background: var(--bg-cream);
+      color: var(--text-cocoa);
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .chip-btn.active {
+      background: linear-gradient(135deg, var(--pink-primary), var(--pink-deep));
+      color: #FFFFFF;
+      border-color: var(--pink-deep);
+    }
+
+    .story-stage-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0;
+    }
+
+    .story-canvas-box {
+      width: 270px;
+      height: 480px;
+      border-radius: 22px;
+      overflow: hidden;
+      position: relative;
+      background: #FFF3F0;
+      border: 2px solid var(--border-pink-strong);
+      box-shadow: 0 12px 30px rgba(74, 53, 56, 0.16);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .story-slots-layer {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .story-slot {
+      position: relative;
+      overflow: hidden;
+      background: #FCECEF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .story-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .story-slot-hint {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--pink-deep);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px dashed var(--border-pink-strong);
+      pointer-events: none;
+    }
+
+    /* 8 種版型樣式 */
+    .layout-full {
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr;
+      gap: 0;
+    }
+    /* 四格無縫 0px 縫隙 */
+    .layout-grid4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 0px;
+    }
+    .layout-split2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 0px;
+    }
+    .layout-mag3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1.35fr 1fr;
+      gap: 0px;
+    }
+    .layout-mag3 .story-slot:first-child {
+      grid-column: 1 / span 2;
+    }
+    /* 貼紙手帳風 */
+    .layout-scrapbook {
+      background-color: #FFF7EE;
+      background-image: radial-gradient(#F0C8CE 1.2px, transparent 1.2px);
+      background-size: 14px 14px;
+      padding: 26px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .layout-scrapbook .story-slot {
+      flex: 1;
+      background: #FFFFFF;
+      padding: 7px 7px 20px 7px;
+      border-radius: 6px;
+      box-shadow: 0 6px 16px rgba(74, 53, 56, 0.14);
+      border: 1px solid #F3DCE0;
+    }
+    .layout-scrapbook .story-slot:nth-child(1) { transform: rotate(-2.5deg); }
+    .layout-scrapbook .story-slot:nth-child(2) { transform: rotate(2.2deg); }
+
+    /* 法式雜誌風 */
+    .layout-frenchmag {
+      background: #FAF5F0;
+      padding: 46px 14px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .layout-frenchmag .story-slot {
+      flex: 1;
+      border: 1px solid #D9C8BE;
+    }
+
+    /* 雙拍立得手帳 */
+    .layout-polaroid2 {
+      background: linear-gradient(160deg, #FFE8EC, #FFF9F5);
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .layout-polaroid2 .story-slot {
+      flex: 1;
+      background: #FFFFFF;
+      padding: 8px 8px 24px 8px;
+      box-shadow: 0 8px 18px rgba(74, 53, 56, 0.12);
+    }
+    .layout-polaroid2 .story-slot:first-child { transform: rotate(-1.8deg); }
+    .layout-polaroid2 .story-slot:last-child { transform: rotate(1.8deg); }
+
+    /* 電影底片手帳 */
+    .layout-filmstrip {
+      background: #2C2224;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-left: 10px dashed #FFF8F6;
+      border-right: 10px dashed #FFF8F6;
+    }
+    .layout-filmstrip .story-slot {
+      flex: 1;
+      border-radius: 4px;
+      border: 1px solid #594649;
+    }
+
+    .mag-masthead {
+      position: absolute;
+      top: 10px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #4A3538;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .scrapbook-sticker {
+      position: absolute;
+      font-size: 18px;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    /* 可拖曳限動文字層 */
+    .story-text-overlay {
+      position: absolute;
+      left: 50%;
+      top: 78%;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      cursor: grab;
+      padding: 6px 12px;
+      border-radius: 10px;
+      text-align: center;
+      white-space: pre-wrap;
+      max-width: 90%;
+      font-weight: 700;
+      line-height: 1.35;
+      touch-action: none;
+      border: 1px dashed rgba(255, 255, 255, 0.45);
+    }
+    .story-text-overlay:active {
+      cursor: grabbing;
+    }
+
+    .color-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .color-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1px var(--border-pink-strong);
+      cursor: pointer;
+    }
+
+    /* ==================== 網美濾鏡置頂懸浮預覽窗 ==================== */
+    .filter-sticky-preview {
+      position: sticky;
+      top: calc(63px + env(safe-area-inset-top));
+      z-index: 30;
+      background: rgba(255, 248, 246, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border-pink);
+      border-radius: var(--radius-xl);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-cream);
+    }
+
+    .filter-canvas-wrap {
+      width: 100%;
+      height: 220px;
+      background: #F6E9E7;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #filter-canvas {
+      max-width: 100%;
+      max-height: 220px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      border-radius: 10px;
+    }
+
+    .slider-row {
+      margin-bottom: 10px;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--pink-deep);
+    }
+
+    /* ==================== 三大分類相簿 ==================== */
+    .album-cat-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .album-photo-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-pink);
+      background: #FFFFFF;
+      aspect-ratio: 1 / 1;
+      box-shadow: var(--shadow-card);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .album-photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .album-photo-date {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      background: rgba(74, 53, 56, 0.72);
+      color: #FFFFFF;
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      pointer-events: none;
+    }
+
+    /* ==================== 彈窗系統 (預設嚴格 display: none，絕不暴露在頁面中) ==================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(74, 53, 56, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-cream);
+      border: 2px solid var(--border-pink);
+      border-radius: 28px;
+      padding: 22px 20px;
+      box-shadow: 0 18px 40px rgba(74, 53, 56, 0.25);
+      text-align: center;
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+    .modal-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--pink-soft);
+      color: var(--pink-deep);
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px auto;
+    }
+
+    .modal-box h3 {
+      margin: 0 0 6px 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-cocoa);
+    }
+
+    .modal-box p {
+      margin: 0 0 16px 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .modal-actions > button {
+      flex: 1;
+      padding: 11px;
+    }
+
+    /* 全域 Toast 提示與錯誤橫幅 */
+    .toast-stack {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 90%;
+      max-width: 410px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      background: rgba(74, 53, 56, 0.95);
+      color: #FFF8F6;
+      border: 1px solid var(--pink-primary);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      animation: fadeSlideDown 0.25s ease;
+    }
+    .toast-item.error {
+      background: #C93048;
+      border-color: #FFD1D8;
+    }
+
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .storage-error-bar {
+      position: fixed;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10001;
+      width: 92%;
+      max-width: 430px;
+      background: #C93048;
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 全域 Toast 提示容器 -->
+  <div id="toast-container" class="toast-stack"></div>
+
+  <!-- 儲存失敗明確警示橫幅 -->
+  <div id="storage-error-banner" class="storage-error-bar hidden">
+    <div style="flex:1; min-width:0;">
+      <strong>⚠️ 本機儲存失敗（資料尚未寫入）</strong>
+      <div id="storage-error-detail" style="margin-top:3px; opacity:0.95; word-break:break-word;"></div>
+    </div>
+    <button type="button" onclick="dismissStorageError()" style="background:rgba(255,255,255,0.2); color:#fff; border:none; border-radius:10px; padding:5px 10px; font-weight:700; cursor:pointer;">關閉</button>
+  </div>
+
+  <!-- 彈窗 1：匯入備份還原確認視窗（預設嚴格 display: none） -->
+  <div id="import-confirm-modal" class="modal-backdrop" onclick="if(event.target===this) closeImportConfirmModal()">
+    <div class="modal-box">
+      <div class="modal-icon">📥</div>
+      <h3>確定要匯入備份嗎？</h3>
+      <p id="import-confirm-desc">這將還原備份中的所有國家、照片、限時動態與相簿資料。</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" onclick="closeImportConfirmModal()">取消</button>
+        <button type="button" class="btn-primary" onclick="confirmImportBackup()">確認還原</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 2：長按 2 秒確認刪除彈窗（預設嚴格 display: none） -->
+  <div id="delete-modal" class="modal-backdrop" onclick="if(event.target===this) closeDeleteConfirmModal()">
+    <div class="modal-box">
+      <div class="modal-icon">🗑️</div>
+      <h3 id="delete-modal-title">確定要刪除嗎？</h3>
+      <p id="delete-modal-desc">刪除後將無法復原，並立即更新本機存檔。</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" onclick="closeDeleteConfirmModal()">取消</button>
+        <button type="button" class="btn-danger" onclick="executePendingDelete()">確定刪除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 3：新增 / 編輯國家封面彈窗（預設嚴格 display: none） -->
+  <div id="country-modal" class="modal-backdrop" onclick="if(event.target===this) closeCountryModal()">
+    <div class="modal-box" style="text-align:left;">
+      <div style="text-align:center;">
+        <div class="modal-icon">✈️</div>
+        <h3 id="country-modal-heading">新增旅行國家相簿</h3>
+        <p>自訂國家名稱與專屬奶油風封面照</p>
+      </div>
+      <input type="hidden" id="edit-country-id" value="" />
+      <div class="form-row">
+        <label class="form-label">國家／城市名稱 *</label>
+        <input type="text" id="country-name-input" class="cream-input" placeholder="例如：日本・東京櫻花季 🇯🇵" />
+      </div>
+      <div class="form-row">
+        <label class="form-label">旅行副標題／日期</label>
+        <input type="text" id="country-subtitle-input" class="cream-input" placeholder="例如：2026.04 奶油色春日漫步" />
+      </div>
+      <div class="form-row">
+        <label class="form-label">封面照片</label>
+        <input type="file" id="country-cover-file" accept="image/*" class="cream-input" onchange="handleCountryCoverSelect(event)" />
+        <img id="country-cover-preview" src="" alt="封面預覽" style="width:100%; height:130px; object-fit:cover; border-radius:14px; margin-top:8px; border:1px solid var(--border-pink);" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" onclick="closeCountryModal()">取消</button>
+        <button type="button" class="btn-primary" onclick="saveCountryForm()">儲存封面</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 4：iPhone 相簿儲存預覽彈窗（預設嚴格 display: none） -->
+  <div id="image-save-modal" class="modal-backdrop" onclick="if(event.target===this) closeImageSaveModal()">
+    <div class="modal-box">
+      <div class="modal-icon">📱</div>
+      <h3>長按下方圖片存入 iPhone 相簿</h3>
+      <p>若未自動跳出系統分享選單，請直接「長按圖片 1 秒 → 儲存到照片」即可！</p>
+      <img id="exported-preview-img" src="" alt="匯出成品" style="width:100%; max-height:320px; object-fit:contain; border-radius:16px; border:1px solid var(--border-pink); background:#FFF;" />
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" onclick="closeImageSaveModal()">完成關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 主應用程式容器 ==================== -->
+  <div class="app-shell">
+    <!-- 視圖一：首頁（國家相簿列表） -->
+    <div id="home-view" style="display:flex; flex-direction:column; flex:1;">
+      <header class="top-header">
+        <div class="brand-group">
+          <div class="brand-icon">✈️</div>
+          <div class="brand-titles">
+            <h1>Creamy Diary</h1>
+            <span id="storage-status-badge" class="status-line status-warn">⏳ 正在連線本機資料庫...</span>
+          </div>
+        </div>
+        <button type="button" class="btn-primary" onclick="manualSaveAll()">💾 儲存</button>
+      </header>
+
+      <main class="main-content">
+        <!-- 歡迎橫幅與新增國家 -->
+        <section class="hero-banner">
+          <div>
+            <span class="hero-tag">🌸 下一站去哪裡？</span>
+            <h2>我的旅行國家相簿</h2>
+            <p>點擊封面進入相簿 · 長按 2 秒可刪除</p>
+          </div>
+          <button type="button" class="btn-add-country" onclick="openCountryModal()">
+            <span style="font-size:20px;">＋</span>
+            <span>新增國家</span>
+          </button>
+        </section>
+
+        <!-- 本機資料庫狀態與 JSON 備份匯出／匯入 -->
+        <section class="backup-bar">
+          <div class="backup-info">
+            <p class="backup-info-title">💾 本機儲存：<span id="storage-usage-text">計算中...</span></p>
+            <p id="storage-engine-desc" class="backup-info-sub">IndexedDB 持久化驗證已啟用</p>
+          </div>
+          <div class="backup-actions">
+            <button type="button" class="btn-soft" onclick="exportFullBackupJson()">📤 匯出備份</button>
+            <label class="btn-ghost" style="cursor:pointer;">
+              📥 匯入還原
+              <input type="file" id="import-backup-input" accept=".json,application/json" class="hidden" onchange="handleImportBackupSelect(event)" />
+            </label>
+          </div>
+        </section>
+
+        <!-- 國家列表 -->
+        <section id="countries-grid" class="countries-list"></section>
+      </main>
+    </div>
+
+    <!-- 視圖二：進入國家後的四大功能空間 -->
+    <div id="country-detail-view" class="hidden" style="flex-direction:column; flex:1;">
+      <header class="top-header">
+        <button type="button" class="btn-ghost" onclick="backToHome()">‹ 返回</button>
+        <div class="brand-titles" style="text-align:center;">
+          <h2 id="active-country-title">日本・東京</h2>
+          <span id="active-country-subtitle" class="status-line status-ok">● 已本機保存</span>
+        </div>
+        <button type="button" class="btn-primary" onclick="manualSaveAll()">💾 儲存</button>
+      </header>
+
+      <main class="main-content">
+        <!-- 四大功能分頁切換列 -->
+        <nav class="tab-nav">
+          <button type="button" class="tab-btn active" data-tab="feed" onclick="switchTab('feed')">
+            <span>📝</span><span>動態牆</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="story" onclick="switchTab('story')">
+            <span>✨</span><span>IG限動</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="filter" onclick="switchTab('filter')">
+            <span>🎨</span><span>濾鏡</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="album" onclick="switchTab('album')">
+            <span>🖼️</span><span>相簿</span>
+          </button>
+        </nav>
+
+        <!-- 分頁 1：動態牆 -->
+        <section id="tab-panel-feed" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="cream-card">
+            <div class="card-title">
+              <span>🌸 記錄此刻的旅行心情</span>
+              <label class="btn-soft" style="cursor:pointer;">
+                📷 選照片
+                <input type="file" accept="image/*" multiple class="hidden" onchange="handleFeedPhotosSelect(event)" />
+              </label>
+            </div>
+            <div class="form-row">
+              <textarea id="feed-caption-input" class="cream-textarea" placeholder="寫下今天的咖啡廳、街景或美食心得..."></textarea>
+            </div>
+            <div class="form-row">
+              <input type="text" id="feed-location-input" class="cream-input" placeholder="📍 打卡地點（選填，例如：東京・表參道）" />
+            </div>
+            <div id="feed-upload-preview" class="upload-thumbs"></div>
+            <div style="margin-top:10px;">
+              <button type="button" class="btn-primary btn-block" onclick="publishFeedPost()">✨ 發布動態並自動存檔</button>
+            </div>
+          </div>
+
+          <div id="feed-posts-list" class="feed-list"></div>
+        </section>
+
+        <!-- 分頁 2：IG 限時動態編輯器 -->
+        <section id="tab-panel-story" class="hidden" style="flex-direction:column; gap:14px;">
+          <div class="cream-card">
+            <div class="card-title">
+              <span>✨ 限時動態排版（8 種風格）</span>
+              <span class="badge-pill">9:16 滿版</span>
+            </div>
+
+            <!-- 8 種版型選擇 -->
+            <div class="chip-scroll" id="story-layout-chips">
+              <button type="button" class="chip-btn active" data-layout="grid4" onclick="setStoryLayout('grid4')">四格無縫(0px)</button>
+              <button type="button" class="chip-btn" data-layout="full" onclick="setStoryLayout('full')">單張滿版</button>
+              <button type="button" class="chip-btn" data-layout="split2" onclick="setStoryLayout('split2')">上下雙格</button>
+              <button type="button" class="chip-btn" data-layout="mag3" onclick="setStoryLayout('mag3')">三格雜誌</button>
+              <button type="button" class="chip-btn" data-layout="scrapbook" onclick="setStoryLayout('scrapbook')">貼紙手帳風</button>
+              <button type="button" class="chip-btn" data-layout="frenchmag" onclick="setStoryLayout('frenchmag')">法式雜誌風</button>
+              <button type="button" class="chip-btn" data-layout="polaroid2" onclick="setStoryLayout('polaroid2')">雙拍立得手帳</button>
+              <button type="button" class="chip-btn" data-layout="filmstrip" onclick="setStoryLayout('filmstrip')">電影底片手帳</button>
+            </div>
+
+            <!-- 隱藏的照片上傳器（點擊畫布格子觸發） -->
+            <input type="file" id="story-slot-file-input" accept="image/*" class="hidden" onchange="handleStorySlotFileChange(event)" />
+
+            <!-- 9:16 限動預覽畫布 -->
+            <div class="story-stage-wrap">
+              <div id="story-canvas-box" class="story-canvas-box">
+                <div id="story-slots-layer" class="story-slots-layer layout-grid4"></div>
+                <div id="story-decor-layer"></div>
+                <div id="story-text-overlay" class="story-text-overlay" style="font-family:'Playfair Display','Noto Serif TC',serif; color:#FFFFFF; font-size:22px; text-shadow:0 2px 10px rgba(74,53,56,0.5);">Sweet Memories ✨</div>
+              </div>
+            </div>
+            <p style="text-align:center; font-size:11px; color:var(--text-muted); margin:0;">👆 點擊格子放照片 · 直接拖曳畫布上的文字可調整位置</p>
+          </div>
+
+          <!-- 文字與字體編輯卡 -->
+          <div class="cream-card">
+            <div class="card-title"><span>✍️ 文案與字體設計</span></div>
+            <div class="chip-scroll" style="margin-bottom:8px;">
+              <button type="button" class="chip-btn" onclick="applyStoryPresetText('Sweet Memories ✨')">Sweet Memories ✨</button>
+              <button type="button" class="chip-btn" onclick="applyStoryPresetText('Daily Vlog · 旅行日記')">Daily Vlog · 旅行日記</button>
+              <button type="button" class="chip-btn" onclick="applyStoryPresetText('Bon Voyage 🌸 浪漫出走')">Bon Voyage 🌸 浪漫出走</button>
+              <button type="button" class="chip-btn" onclick="applyStoryPresetText('Cafe Hopping ☕ 午後時光')">Cafe Hopping ☕ 午後時光</button>
+              <button type="button" class="chip-btn" onclick="applyStoryPresetText('Golden Hour 🌇 溫柔日落')">Golden Hour 🌇 溫柔日落</button>
+            </div>
+
+            <div class="form-row">
+              <input type="text" id="story-text-input" class="cream-input" value="Sweet Memories ✨" oninput="updateStoryTextContent(this.value)" placeholder="輸入你想顯示在限動上的文字..." />
+            </div>
+
+            <div class="form-row">
+              <label class="form-label">選擇字體風格</label>
+              <div class="chip-scroll">
+                <button type="button" class="chip-btn story-font-btn active" style="font-family:'Playfair Display','Noto Serif TC',serif;" onclick="setStoryFont(`'Playfair Display', 'Noto Serif TC', serif`, this)">法式襯線</button>
+                <button type="button" class="chip-btn story-font-btn" style="font-family:'Noto Sans TC',sans-serif;" onclick="setStoryFont(`'Noto Sans TC', sans-serif`, this)">奶油黑體</button>
+                <button type="button" class="chip-btn story-font-btn" style="font-family:'Caveat','Noto Sans TC',cursive;" onclick="setStoryFont(`'Caveat', 'Noto Sans TC', cursive`, this)">手寫草寫</button>
+                <button type="button" class="chip-btn story-font-btn" style="font-family:'Noto Serif TC',serif;" onclick="setStoryFont(`'Noto Serif TC', serif`, this)">文青明體</button>
+                <button type="button" class="chip-btn story-font-btn" style="font-family:monospace;" onclick="setStoryFont(`monospace`, this)">底片打字機</button>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px;">
+              <div>
+                <label class="form-label">文字顏色</label>
+                <div class="color-dots">
+                  <button type="button" class="color-dot" style="background:#FFFFFF;" onclick="setStoryTextColor('#FFFFFF')"></button>
+                  <button type="button" class="color-dot" style="background:#4A3538;" onclick="setStoryTextColor('#4A3538')"></button>
+                  <button type="button" class="color-dot" style="background:#E88D9A;" onclick="setStoryTextColor('#E88D9A')"></button>
+                  <button type="button" class="color-dot" style="background:#F7D6A0;" onclick="setStoryTextColor('#F7D6A0')"></button>
+                </div>
+              </div>
+              <div style="flex:1;">
+                <label class="form-label">文字大小：<span id="story-size-val">22</span>px</label>
+                <input type="range" min="14" max="38" value="22" oninput="document.getElementById('story-size-val').textContent=this.value; setStoryTextSize(this.value)" />
+              </div>
+            </div>
+
+            <button type="button" class="btn-primary btn-block" onclick="exportStoryToPhone()">📱 儲存限時動態到 iPhone 手機相簿</button>
+          </div>
+        </section>
+
+        <!-- 分頁 3：網美濾鏡調色盤（置頂懸浮完整預覽窗） -->
+        <section id="tab-panel-filter" class="hidden" style="flex-direction:column; gap:14px;">
+          <!-- 置頂懸浮完整預覽框：滑動調色時照片完整固定在上方 -->
+          <div class="filter-sticky-preview">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; gap:6px;">
+              <span style="font-size:12px; font-weight:700; color:var(--text-cocoa);">🎨 完整預覽</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" id="compare-original-btn" class="btn-ghost" style="padding:5px 10px; font-size:11px;">👁️ 長按看原圖</button>
+                <label class="btn-soft" style="padding:5px 10px; font-size:11px; cursor:pointer;">
+                  📷 換照片
+                  <input type="file" accept="image/*" class="hidden" onchange="handleFilterPhotoUpload(event)" />
+                </label>
+              </div>
+            </div>
+            <div class="filter-canvas-wrap">
+              <canvas id="filter-canvas"></canvas>
+            </div>
+          </div>
+
+          <!-- 預設網美濾鏡與自訂滑桿 -->
+          <div class="cream-card">
+            <div class="card-title">
+              <span>✨ 網美質感濾鏡預設</span>
+              <button type="button" class="btn-ghost" style="padding:4px 10px; font-size:11px;" onclick="resetFilterParams()">重設原圖</button>
+            </div>
+            <div id="filter-presets-list" class="chip-scroll" style="margin-bottom:14px;"></div>
+
+            <div class="slider-row">
+              <div class="slider-header"><span>☀️ 奶油亮度</span><span id="val-brightness">108%</span></div>
+              <input type="range" id="slider-brightness" min="70" max="140" value="108" oninput="onFilterSliderChange()" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-header"><span>🌓 柔和對比</span><span id="val-contrast">92%</span></div>
+              <input type="range" id="slider-contrast" min="70" max="140" value="92" oninput="onFilterSliderChange()" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-header"><span>🌷 色彩飽和</span><span id="val-saturate">105%</span></div>
+              <input type="range" id="slider-saturate" min="50" max="150" value="105" oninput="onFilterSliderChange()" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-header"><span>🥐 暖調奶杏</span><span id="val-sepia">14%</span></div>
+              <input type="range" id="slider-sepia" min="0" max="60" value="14" oninput="onFilterSliderChange()" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-header"><span>🍑 初戀粉嫩腮紅</span><span id="val-pink">12%</span></div>
+              <input type="range" id="slider-pink" min="0" max="45" value="12" oninput="onFilterSliderChange()" />
+            </div>
+
+            <button type="button" class="btn-primary btn-block" onclick="exportFilteredPhotoToPhone()">📱 儲存濾鏡美照到 iPhone 手機相簿</button>
+          </div>
+        </section>
+
+        <!-- 分頁 4：三大分類相簿（人物 / 美食 / 風景） -->
+        <section id="tab-panel-album" class="hidden" style="flex-direction:column; gap:14px;">
+          <div class="cream-card">
+            <div class="card-title">
+              <span>🖼️ 分類旅行相簿</span>
+              <label class="btn-primary" style="cursor:pointer;">
+                ＋ 新增照片
+                <input type="file" accept="image/*" multiple class="hidden" onchange="handleAlbumPhotosUpload(event)" />
+              </label>
+            </div>
+
+            <div class="album-cat-tabs">
+              <button type="button" class="chip-btn active" data-cat="people" onclick="switchAlbumCategory('people')">👗 人物 (<span id="count-people">0</span>)</button>
+              <button type="button" class="chip-btn" data-cat="food" onclick="switchAlbumCategory('food')">🍰 美食 (<span id="count-food">0</span>)</button>
+              <button type="button" class="chip-btn" data-cat="scenery" onclick="switchAlbumCategory('scenery')">🏞️ 風景 (<span id="count-scenery">0</span>)</button>
+            </div>
+
+            <p style="font-size:11px; color:var(--text-muted); margin:0 0 10px 0;">💡 提示：長按任意照片 2 秒（或點擊右上角 🗑️）可刪除並自動存檔</p>
+            <div id="album-photos-grid" class="album-grid"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ==================== 1. 持久化資料庫引擎 (100% 向下相容 + Safari 逾時保護 + 回讀驗證) ====================
+     * 資料庫名稱：CreamyTravelAlbumDB
+     * ObjectStore：album_state (同時自動偵測並讀取舊版 appState，絕不清除任何已存資料)
+     * 鍵名：root (同時相容讀取舊版 rootState / main)
+     */
+    const DB_NAME = 'CreamyTravelAlbumDB';
+    const DB_VERSION = 1;
+    const PRIMARY_STORE = 'album_state';
+    const PRIMARY_KEY = 'root';
+    const LS_FALLBACK_KEY = 'CreamyTravelAlbum_Fallback_v1';
+    const LS_META_KEY = 'CreamyTravelAlbum_Meta_v1';
+
+    let dbInstance = null;
+    let activeStoreName = PRIMARY_STORE;
+    let storageMode = 'indexeddb'; // 'indexeddb' | 'localstorage'
+    let stateRevision = 0;
+    let debounceSaveTimer = null;
+
+    function formatTimeNow(ts = Date.now()) {
+      const d = new Date(ts);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+    }
+
+    function updateStorageStatusUI(status, text = '') {
+      const homeBadge = document.getElementById('storage-status-badge');
+      const detailSub = document.getElementById('active-country-subtitle');
+      const engineDesc = document.getElementById('storage-engine-desc');
+
+      if (engineDesc) {
+        engineDesc.textContent = storageMode === 'indexeddb'
+          ? `IndexedDB (${DB_NAME}/${activeStoreName}) 交易驗證已啟用`
+          : '本機儲存相容模式 (localStorage) · 建議定期匯出備份';
+      }
+
+      if (status === 'saving') {
+        if (homeBadge) {
+          homeBadge.className = 'status-line status-warn';
+          homeBadge.textContent = '⏳ 正在寫入本機資料庫...';
+        }
+        if (detailSub) {
+          detailSub.className = 'status-line status-warn';
+          detailSub.textContent = '⏳ 正在同步保存...';
+        }
+      } else if (status === 'saved') {
+        const msg = `● 已本機保存 (${text || formatTimeNow()})`;
+        if (homeBadge) {
+          homeBadge.className = 'status-line status-ok';
+          homeBadge.textContent = msg;
+        }
+        if (detailSub) {
+          detailSub.className = 'status-line status-ok';
+          detailSub.textContent = msg;
+        }
+        dismissStorageError();
+      } else if (status === 'error') {
+        if (homeBadge) {
+          homeBadge.className = 'status-line status-err';
+          homeBadge.textContent = '⚠️ 儲存異常，請檢查空間或匯出備份';
+        }
+        if (detailSub) {
+          detailSub.className = 'status-line status-err';
+          detailSub.textContent = '⚠️ 本機儲存失敗';
+        }
+        showStorageError(text || '寫入失敗');
+      }
+    }
+
+    function showStorageError(detail) {
+      const bar = document.getElementById('storage-error-banner');
+      const el = document.getElementById('storage-error-detail');
+      if (el) el.textContent = detail;
+      if (bar) bar.classList.remove('hidden');
+    }
+
+    function dismissStorageError() {
+      const bar = document.getElementById('storage-error-banner');
+      if (bar) bar.classList.add('hidden');
+    }
+
+    async function refreshStorageUsage(byteLength = 0) {
+      const usageEl = document.getElementById('storage-usage-text');
+      if (!usageEl) return;
+      try {
+        if (navigator.storage && navigator.storage.estimate) {
+          const est = await navigator.storage.estimate();
+          const usedMB = ((est.usage || byteLength || 0) / (1024 * 1024)).toFixed(2);
+          usageEl.textContent = `${usedMB} MB`;
+          return;
+        }
+      } catch (e) {}
+      usageEl.textContent = `${((byteLength || 0) / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    /**
+     * 安全開啟 IndexedDB（含 2.5 秒逾時保護，解決 Safari / WebView 卡在連線中的問題）
+     */
+    function initDBWithTimeout(timeoutMs = 2500) {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) {
+          storageMode = 'localstorage';
+          resolve(false);
+          return;
+        }
+
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            console.warn('[Storage] IndexedDB 開啟逾時，自動切換至 localStorage 相容模式');
+            storageMode = 'localstorage';
+            resolve(false);
+          }
+        }, timeoutMs);
+
+        try {
+          // 先不帶固定版本號開啟，避免舊版本號高於 1 時觸發 VersionError
+          const req = indexedDB.open(DB_NAME);
+
+          req.onupgradeneeded = (event) => {
+            const db = event.target.result;
+            if (!db.objectStoreNames.contains(PRIMARY_STORE)) {
+              db.createObjectStore(PRIMARY_STORE, { keyPath: 'id' });
+            }
+          };
+
+          req.onsuccess = (event) => {
+            if (settled) return;
+            const db = event.target.result;
+            db.onversionchange = () => {
+              db.close();
+              dbInstance = null;
+            };
+
+            // 檢查既有 ObjectStore 名稱，向下相容 album_state 或舊版 appState
+            if (db.objectStoreNames.contains(PRIMARY_STORE)) {
+              clearTimeout(timer);
+              settled = true;
+              dbInstance = db;
+              activeStoreName = PRIMARY_STORE;
+              storageMode = 'indexeddb';
+              resolve(true);
+            } else if (db.objectStoreNames.contains('appState')) {
+              clearTimeout(timer);
+              settled = true;
+              dbInstance = db;
+              activeStoreName = 'appState';
+              storageMode = 'indexeddb';
+              resolve(true);
+            } else {
+              // 資料庫存在但尚無任何 store，升級版本建立 album_state
+              const nextVer = (db.version || 1) + 1;
+              db.close();
+              const upgradeReq = indexedDB.open(DB_NAME, nextVer);
+              upgradeReq.onupgradeneeded = (upEv) => {
+                const upDb = upEv.target.result;
+                if (!upDb.objectStoreNames.contains(PRIMARY_STORE)) {
+                  upDb.createObjectStore(PRIMARY_STORE, { keyPath: 'id' });
+                }
+              };
+              upgradeReq.onsuccess = (upEv) => {
+                if (settled) return;
+                clearTimeout(timer);
+                settled = true;
+                dbInstance = upEv.target.result;
+                activeStoreName = PRIMARY_STORE;
+                storageMode = 'indexeddb';
+                resolve(true);
+              };
+              upgradeReq.onerror = () => {
+                if (settled) return;
+                clearTimeout(timer);
+                settled = true;
+                storageMode = 'localstorage';
+                resolve(false);
+              };
+            }
+          };
+
+          req.onerror = () => {
+            if (settled) return;
+            clearTimeout(timer);
+            settled = true;
+            storageMode = 'localstorage';
+            resolve(false);
+          };
+
+          req.onblocked = () => {
+            if (settled) return;
+            clearTimeout(timer);
+            settled = true;
+            storageMode = 'localstorage';
+            resolve(false);
+          };
+        } catch (err) {
+          if (!settled) {
+            clearTimeout(timer);
+            settled = true;
+            storageMode = 'localstorage';
+            resolve(false);
+          }
+        }
+      });
+    }
+
+    /**
+     * 從資料庫讀取資料（自動嘗試 root / rootState / main，絕不遺失既有資料）
+     */
+    function loadStateFromStorage() {
+      return new Promise((resolve) => {
+        if (storageMode === 'indexeddb' && dbInstance) {
+          try {
+            const tx = dbInstance.transaction(activeStoreName, 'readonly');
+            const store = tx.objectStore(activeStoreName);
+            const candidateKeys = [PRIMARY_KEY, 'rootState', 'main'];
+            let idx = 0;
+
+            const tryNextKey = () => {
+              if (idx >= candidateKeys.length) {
+                resolve(loadFromLocalStorageFallback());
+                return;
+              }
+              const key = candidateKeys[idx++];
+              const getReq = store.get(key);
+              getReq.onsuccess = () => {
+                const res = getReq.result;
+                if (res && res.data && Array.isArray(res.data.countries)) {
+                  stateRevision = res.revision || 1;
+                  resolve(res);
+                } else if (res && Array.isArray(res.countries)) {
+                  resolve({ data: res, updatedAt: Date.now() });
+                } else {
+                  tryNextKey();
+                }
+              };
+              getReq.onerror = () => tryNextKey();
+            };
+
+            tryNextKey();
+          } catch (e) {
+            resolve(loadFromLocalStorageFallback());
+          }
+        } else {
+          resolve(loadFromLocalStorageFallback());
+        }
+      });
+    }
+
+    function loadFromLocalStorageFallback() {
+      try {
+        const raw = localStorage.getItem(LS_FALLBACK_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.data && Array.isArray(parsed.data.countries)) {
+          return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    /**
+     * 真實寫入交易 + 回讀驗證
+     */
+    async function saveStateToStorage(stateObj) {
+      updateStorageStatusUI('saving');
+      const cloned = JSON.parse(JSON.stringify(stateObj));
+      const serialized = JSON.stringify(cloned);
+      const byteLength = new Blob([serialized]).size;
+      stateRevision += 1;
+      const expectedRev = stateRevision;
+      const savedAt = Date.now();
+
+      const record = {
+        id: PRIMARY_KEY,
+        revision: expectedRev,
+        updatedAt: savedAt,
+        byteLength,
+        data: cloned
+      };
+
+      if (storageMode === 'indexeddb' && dbInstance) {
+        await new Promise((resolve, reject) => {
+          let tx;
+          try {
+            tx = dbInstance.transaction(activeStoreName, 'readwrite');
+          } catch (e) {
+            reject(new Error(`建立資料庫交易失敗：${e.message}`));
+            return;
+          }
+          const store = tx.objectStore(activeStoreName);
+          const putReq = store.put(record);
+          putReq.onerror = (e) => {
+            const err = e.target?.error;
+            if (err && err.name === 'QuotaExceededError') {
+              reject(new Error('本機儲存空間已滿，請先匯出 JSON 備份並刪除部分舊照片'));
+            } else {
+              reject(new Error(`資料庫寫入錯誤：${err?.message || 'Unknown'}`));
+            }
+          };
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = (e) => reject(new Error(`交易未完成：${e.target?.error?.message || 'Transaction error'}`));
+          tx.onabort = (e) => reject(new Error(`交易中斷：${e.target?.error?.message || 'Aborted'}`));
+        });
+
+        // 回讀驗證
+        const verified = await new Promise((resolve, reject) => {
+          const vTx = dbInstance.transaction(activeStoreName, 'readonly');
+          const vStore = vTx.objectStore(activeStoreName);
+          const vReq = vStore.get(PRIMARY_KEY);
+          vReq.onsuccess = () => resolve(vReq.result);
+          vReq.onerror = () => reject(new Error('回讀驗證失敗'));
+        });
+
+        if (!verified || verified.revision !== expectedRev) {
+          throw new Error('回讀驗證未通過：寫入資料與資料庫不一致');
+        }
+      } else {
+        try {
+          localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(record));
+          const check = localStorage.getItem(LS_FALLBACK_KEY);
+          if (!check) throw new Error('localStorage 回讀為空');
+        } catch (e) {
+          throw new Error(`瀏覽器無痕模式或空間已滿，無法寫入本機儲存 (${e.message})`);
+        }
+      }
+
+      try {
+        localStorage.setItem(LS_META_KEY, JSON.stringify({ updatedAt: savedAt, count: cloned.countries.length }));
+      } catch (e) {}
+
+      const timeStr = formatTimeNow(savedAt);
+      updateStorageStatusUI('saved', timeStr);
+      refreshStorageUsage(byteLength);
+      return { savedAt, timeStr };
+    }
+
+    /**
+     * ==================== 2. 圖片壓縮與預設資料結構 ====================
+     */
+    function compressImageFile(file, maxEdge = 1280, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxEdge || h > maxEdge) {
+              if (w >= h) {
+                h = Math.round((h * maxEdge) / w);
+                w = maxEdge;
+              } else {
+                w = Math.round((w * maxEdge) / h);
+                h = maxEdge;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => reject(new Error('無法解碼圖片'));
+          img.src = e.target.result;
+        };
+        reader.onerror = () => reject(new Error('讀取圖片失敗'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const DEFAULT_COVER_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="800" height="440" viewBox="0 0 800 440">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FFE4E9"/>
+            <stop offset="50%" stop-color="#FFF8F6"/>
+            <stop offset="100%" stop-color="#F7C5CE"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="440" fill="url(#g)"/>
+        <circle cx="670" cy="100" r="85" fill="#E88D9A" opacity="0.22"/>
+        <circle cx="130" cy="350" r="105" fill="#D97282" opacity="0.16"/>
+        <text x="400" y="210" font-family="sans-serif" font-size="34" font-weight="bold" fill="#4A3538" text-anchor="middle">🌸 Creamy Travel Diary</text>
+        <text x="400" y="255" font-family="sans-serif" font-size="18" fill="#8C7276" text-anchor="middle">點擊進入動態牆、IG限動、濾鏡與相簿</text>
+      </svg>
+    `)}`;
+
+    const DEFAULT_SAMPLE_PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FAD4DC"/>
+            <stop offset="55%" stop-color="#FFF4F0"/>
+            <stop offset="100%" stop-color="#F2B5C0"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="1000" fill="url(#sky)"/>
+        <circle cx="400" cy="360" r="140" fill="#FFFFFF" opacity="0.88"/>
+        <path d="M0 730 Q260 610 520 720 T800 690 L800 1000 L0 1000 Z" fill="#E88D9A" opacity="0.45"/>
+        <text x="400" y="520" font-family="sans-serif" font-size="32" font-weight="bold" fill="#4A3538" text-anchor="middle">Creamy Filter Studio</text>
+        <text x="400" y="565" font-family="sans-serif" font-size="20" fill="#8C7276" text-anchor="middle">點擊「📷 換照片」上傳你的旅行美照 ✨</text>
+      </svg>
+    `)}`;
+
+    function createDefaultStoryDraft() {
+      return {
+        layout: 'grid4',
+        slots: [null, null, null, null],
+        text: 'Sweet Memories ✨',
+        font: `'Playfair Display', 'Noto Serif TC', serif`,
+        color: '#FFFFFF',
+        fontSize: 22,
+        textXPercent: 50,
+        textYPercent: 78
+      };
+    }
+
+    function createDefaultFilterState() {
+      return {
+        photo: null,
+        activePreset: 'creamy',
+        params: { brightness: 108, contrast: 92, saturate: 105, sepia: 14, pink: 12 }
+      };
+    }
+
+    function normalizeCountry(c) {
+      return {
+        id: c.id || ('country-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+        name: c.name || '未命名旅行相簿',
+        subtitle: c.subtitle || '美好旅行回憶 ✨',
+        cover: c.cover || DEFAULT_COVER_SVG,
+        createdAt: c.createdAt || Date.now(),
+        updatedAt: c.updatedAt || Date.now(),
+        feeds: Array.isArray(c.feeds) ? c.feeds : [],
+        albums: {
+          people: Array.isArray(c.albums?.people) ? c.albums.people : [],
+          food: Array.isArray(c.albums?.food) ? c.albums.food : [],
+          scenery: Array.isArray(c.albums?.scenery) ? c.albums.scenery : []
+        },
+        storyDraft: {
+          ...createDefaultStoryDraft(),
+          ...(c.storyDraft || {}),
+          slots: Array.isArray(c.storyDraft?.slots)
+            ? [c.storyDraft.slots[0] || null, c.storyDraft.slots[1] || null, c.storyDraft.slots[2] || null, c.storyDraft.slots[3] || null]
+            : [null, null, null, null]
+        },
+        filterState: {
+          ...createDefaultFilterState(),
+          ...(c.filterState || {}),
+          params: {
+            ...createDefaultFilterState().params,
+            ...(c.filterState?.params || {})
+          }
+        }
+      };
+    }
+
+    let appState = {
+      schemaVersion: 1,
+      countries: [
+        normalizeCountry({
+          id: 'country-default-1',
+          name: '日本・東京櫻花季 🇯🇵',
+          subtitle: '2026.04 奶油色春日漫步',
+          cover: DEFAULT_COVER_SVG,
+          feeds: [
+            {
+              id: 'feed-default-1',
+              caption: '中目黑的櫻花吹雪配上草莓奶油可麗餅，空氣裡都是甜甜的味道 🌸🍓',
+              location: '東京・中目黑',
+              photos: [DEFAULT_COVER_SVG],
+              createdAt: '2026/04/05 15:30'
+            }
+          ],
+          albums: {
+            people: [],
+            food: [],
+            scenery: [{ id: 'album-sample-1', src: DEFAULT_COVER_SVG, createdAt: '2026/04/05' }]
+          }
+        })
+      ],
+      customFilter: { brightness: 105, contrast: 95, saturate: 108, sepia: 12, pink: 15 }
+    };
+
+    let activeCountryId = null;
+    let activeTab = 'feed';
+    let activeAlbumCategory = 'people';
+    let tempCountryCover = '';
+    let tempFeedPhotos = [];
+
+    /**
+     * ==================== 3. 提示通知與自動／手動存檔控制 ====================
+     */
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toast-container');
+      const item = document.createElement('div');
+      item.className = 'toast-item' + (isError ? ' error' : '');
+      item.textContent = msg;
+      box.appendChild(item);
+      setTimeout(() => {
+        item.style.opacity = '0';
+        item.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => item.remove(), 260);
+      }, isError ? 3800 : 2200);
+    }
+
+    function syncEditorsToActiveCountry() {
+      const c = getActiveCountry();
+      if (!c) return;
+      c.updatedAt = Date.now();
+      c.storyDraft = {
+        layout: storyState.layout,
+        slots: [...storyState.slots],
+        text: storyState.text,
+        font: storyState.font,
+        color: storyState.color,
+        fontSize: storyState.fontSize,
+        textXPercent: storyState.textXPercent,
+        textYPercent: storyState.textYPercent
+      };
+      c.filterState = {
+        photo: filterCurrentPhotoDataUrl,
+        activePreset: activeFilterId,
+        params: {
+          brightness: Number(document.getElementById('slider-brightness')?.value ?? 108),
+          contrast: Number(document.getElementById('slider-contrast')?.value ?? 92),
+          saturate: Number(document.getElementById('slider-saturate')?.value ?? 105),
+          sepia: Number(document.getElementById('slider-sepia')?.value ?? 14),
+          pink: Number(document.getElementById('slider-pink')?.value ?? 12)
+        }
+      };
+    }
+
+    async function persistNow(showSuccess = false, customMsg = '✨ 存檔完成！已寫入本機資料庫') {
+      if (debounceSaveTimer) {
+        clearTimeout(debounceSaveTimer);
+        debounceSaveTimer = null;
+      }
+      syncEditorsToActiveCountry();
+      try {
+        await saveStateToStorage(appState);
+        if (showSuccess) showToast(customMsg);
+        return true;
+      } catch (err) {
+        updateStorageStatusUI('error', err.message);
+        showToast(`❌ 儲存失敗：${err.message}`, true);
+        return false;
+      }
+    }
+
+    function scheduleAutoSave() {
+      syncEditorsToActiveCountry();
+      updateStorageStatusUI('saving');
+      if (debounceSaveTimer) clearTimeout(debounceSaveTimer);
+      debounceSaveTimer = setTimeout(() => {
+        debounceSaveTimer = null;
+        persistNow(false);
+      }, 450);
+    }
+
+    async function manualSaveAll() {
+      await persistNow(true, '✨ 存檔完成！所有旅行資料已安全保存');
+    }
+
+    function flushOnPageLeave() {
+      syncEditorsToActiveCountry();
+      if (debounceSaveTimer) {
+        clearTimeout(debounceSaveTimer);
+        debounceSaveTimer = null;
+      }
+      saveStateToStorage(appState).catch(() => {});
+    }
+
+    window.addEventListener('pagehide', flushOnPageLeave);
+    window.addEventListener('beforeunload', flushOnPageLeave);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flushOnPageLeave();
+    });
+
+    /**
+     * ==================== 4. 長按 2 秒刪除確認機制（相容 iPhone 觸控與防滑動誤觸） ====================
+     */
+    let pendingDeleteAction = null;
+
+    function openDeleteConfirmModal(title, desc, onConfirm) {
+      document.getElementById('delete-modal-title').textContent = title;
+      document.getElementById('delete-modal-desc').textContent = desc;
+      pendingDeleteAction = onConfirm;
+      document.getElementById('delete-modal').classList.add('is-open');
+    }
+
+    function closeDeleteConfirmModal() {
+      document.getElementById('delete-modal').classList.remove('is-open');
+      pendingDeleteAction = null;
+    }
+
+    async function executePendingDelete() {
+      if (typeof pendingDeleteAction === 'function') {
+        await pendingDeleteAction();
+        const ok = await persistNow(false);
+        if (ok) showToast('🗑️ 已刪除並完成本機存檔');
+      }
+      closeDeleteConfirmModal();
+    }
+
+    function attachLongPressDelete(cardEl, overlayEl, onTrigger) {
+      let pressTimer = null;
+      let startX = 0;
+      let startY = 0;
+      let triggered = false;
+
+      const cancelPress = () => {
+        if (pressTimer) {
+          clearTimeout(pressTimer);
+          pressTimer = null;
+        }
+        if (overlayEl) overlayEl.classList.remove('active');
+      };
+
+      const startPress = (clientX, clientY) => {
+        triggered = false;
+        startX = clientX;
+        startY = clientY;
+        if (overlayEl) overlayEl.classList.add('active');
+        pressTimer = setTimeout(() => {
+          triggered = true;
+          cancelPress();
+          onTrigger();
+        }, 2000);
+      };
+
+      cardEl.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button, label, input')) return;
+        const t = e.touches[0];
+        startPress(t.clientX, t.clientY);
+      }, { passive: true });
+
+      cardEl.addEventListener('touchmove', (e) => {
+        if (!pressTimer) return;
+        const t = e.touches[0];
+        if (Math.abs(t.clientX - startX) > 10 || Math.abs(t.clientY - startY) > 10) {
+          cancelPress();
+        }
+      }, { passive: true });
+
+      cardEl.addEventListener('touchend', cancelPress);
+      cardEl.addEventListener('touchcancel', cancelPress);
+
+      cardEl.addEventListener('mousedown', (e) => {
+        if (e.button !== 0 || e.target.closest('button, label, input')) return;
+        startPress(e.clientX, e.clientY);
+      });
+      cardEl.addEventListener('mousemove', (e) => {
+        if (!pressTimer) return;
+        if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) cancelPress();
+      });
+      cardEl.addEventListener('mouseup', cancelPress);
+      cardEl.addEventListener('mouseleave', cancelPress);
+
+      cardEl.addEventListener('click', (e) => {
+        if (triggered) {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+          triggered = false;
+        }
+      }, true);
+    }
+
+    /**
+     * ==================== 5. JSON 備份匯出與匯入還原 ====================
+     */
+    async function exportFullBackupJson() {
+      try {
+        const ok = await persistNow(false);
+        if (!ok) return;
+
+        const payload = {
+          appName: 'Creamy Diary Travel Album',
+          exportedAt: new Date().toISOString(),
+          countryCount: appState.countries.length,
+          data: appState
+        };
+
+        const jsonStr = JSON.stringify(payload, null, 2);
+        const d = new Date();
+        const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
+        const filename = `creamy-travel-backup-${stamp}.json`;
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+
+        // iPhone Safari 原生檔案分享優先
+        const file = new File([blob], filename, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: 'Creamy Diary 旅行相簿備份' });
+            showToast('✨ 已開啟備份檔分享，請點選「儲存到檔案」');
+            return;
+          } catch (shareErr) {
+            if (shareErr.name === 'AbortError') return;
+          }
+        }
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast(`✨ 備份檔已匯出 (${filename})`);
+      } catch (err) {
+        showToast(`❌ 匯出備份失敗：${err.message}`, true);
+      }
+    }
+
+    let pendingImportedData = null;
+
+    function handleImportBackupSelect(event) {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const root = parsed?.data ? parsed.data : parsed;
+          if (!root || !Array.isArray(root.countries)) {
+            throw new Error('備份檔格式不正確（找不到國家相簿資料）');
+          }
+
+          const normalizedCountries = root.countries.map(normalizeCountry);
+          const exportTimeStr = parsed?.exportedAt
+            ? new Date(parsed.exportedAt).toLocaleString('zh-TW')
+            : '未知時間';
+
+          pendingImportedData = {
+            schemaVersion: 1,
+            countries: normalizedCountries,
+            customFilter: root.customFilter || appState.customFilter
+          };
+
+          document.getElementById('import-confirm-desc').textContent =
+            `備份建立時間：${exportTimeStr}｜內含 ${normalizedCountries.length} 個國家相簿。確認後將還原並寫入本機資料庫。`;
+          document.getElementById('import-confirm-modal').classList.add('is-open');
+        } catch (err) {
+          showToast(`❌ 無法讀取備份檔：${err.message}`, true);
+        }
+      };
+      reader.onerror = () => showToast('❌ 讀取檔案失敗', true);
+      reader.readAsText(file);
+    }
+
+    function closeImportConfirmModal() {
+      document.getElementById('import-confirm-modal').classList.remove('is-open');
+      pendingImportedData = null;
+    }
+
+    async function confirmImportBackup() {
+      if (!pendingImportedData) return;
+      appState = pendingImportedData;
+      const count = appState.countries.length;
+      closeImportConfirmModal();
+
+      const ok = await persistNow(false);
+      if (ok) {
+        renderCountriesGrid();
+        showToast(`🎉 還原成功！已恢復 ${count} 個國家相簿`);
+      }
+    }
+
+    /**
+     * ==================== 6. 首頁國家相簿管理 ====================
+     */
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderCountriesGrid() {
+      const grid = document.getElementById('countries-grid');
+      if (!grid) return;
+
+      if (appState.countries.length === 0) {
+        grid.innerHTML = `
+          <div class="cream-card" style="text-align:center; padding:32px 16px;">
+            <div style="font-size:32px; margin-bottom:8px;">🧳</div>
+            <p style="font-weight:700; margin:0 0 6px 0;">還沒有建立任何國家相簿</p>
+            <p style="font-size:12px; color:var(--text-muted); margin:0 0 14px 0;">點擊上方「＋ 新增國家」開始收藏你的旅行回憶！</p>
+            <button type="button" class="btn-primary" onclick="openCountryModal()">＋ 新增第一個國家</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = '';
+      appState.countries.forEach((country) => {
+        const totalPhotos =
+          country.feeds.reduce((sum, f) => sum + (f.photos?.length || 0), 0) +
+          country.albums.people.length +
+          country.albums.food.length +
+          country.albums.scenery.length;
+
+        const card = document.createElement('article');
+        card.className = 'country-card';
+        card.innerHTML = `
+          <div class="country-cover-wrap">
+            <img class="country-cover-img" src="${country.cover}" alt="${escapeHtml(country.name)}" />
+            <div class="country-cover-gradient"></div>
+            <div class="country-card-tools">
+              <button type="button" class="icon-circle-btn" title="編輯封面" onclick="event.stopPropagation(); openCountryModal('${country.id}')">✏️</button>
+              <button type="button" class="icon-circle-btn del" title="刪除國家" onclick="event.stopPropagation(); confirmDeleteCountry('${country.id}')">🗑️</button>
+            </div>
+            <div class="country-card-caption">
+              <h3>${escapeHtml(country.name)}</h3>
+              <p>${escapeHtml(country.subtitle || '')}</p>
+            </div>
+          </div>
+          <div class="country-card-footer">
+            <span>📝 ${country.feeds.length} 篇動態 · 🖼️ ${totalPhotos} 張相片</span>
+            <span class="badge-pill">進入相簿 ›</span>
+          </div>
+          <div class="longpress-overlay">
+            <div class="longpress-badge">⏳ 繼續按住 2 秒刪除相簿...</div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => enterCountrySpace(country.id));
+        const overlay = card.querySelector('.longpress-overlay');
+        attachLongPressDelete(card, overlay, () => confirmDeleteCountry(country.id));
+        grid.appendChild(card);
+      });
+    }
+
+    function confirmDeleteCountry(countryId) {
+      const target = appState.countries.find((c) => c.id === countryId);
+      if (!target) return;
+      openDeleteConfirmModal(
+        `刪除「${target.name}」？`,
+        '此國家內的所有動態牆、限時動態草稿與分類相簿都會一併刪除。',
+        () => {
+          appState.countries = appState.countries.filter((c) => c.id !== countryId);
+          renderCountriesGrid();
+        }
+      );
+    }
+
+    function openCountryModal(countryId = '') {
+      const heading = document.getElementById('country-modal-heading');
+      const idInput = document.getElementById('edit-country-id');
+      const nameInput = document.getElementById('country-name-input');
+      const subInput = document.getElementById('country-subtitle-input');
+      const previewImg = document.getElementById('country-cover-preview');
+      document.getElementById('country-cover-file').value = '';
+
+      if (countryId) {
+        const target = appState.countries.find((c) => c.id === countryId);
+        if (!target) return;
+        heading.textContent = '編輯國家封面與名稱';
+        idInput.value = target.id;
+        nameInput.value = target.name;
+        subInput.value = target.subtitle || '';
+        tempCountryCover = target.cover;
+        previewImg.src = target.cover;
+      } else {
+        heading.textContent = '新增旅行國家相簿';
+        idInput.value = '';
+        nameInput.value = '';
+        subInput.value = '';
+        tempCountryCover = DEFAULT_COVER_SVG;
+        previewImg.src = DEFAULT_COVER_SVG;
+      }
+
+      document.getElementById('country-modal').classList.add('is-open');
+    }
+
+    function closeCountryModal() {
+      document.getElementById('country-modal').classList.remove('is-open');
+    }
+
+    async function handleCountryCoverSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file, 1280, 0.82);
+        tempCountryCover = compressed;
+        document.getElementById('country-cover-preview').src = compressed;
+      } catch (err) {
+        showToast(`❌ 封面載入失敗：${err.message}`, true);
+      }
+    }
+
+    async function saveCountryForm() {
+      const id = document.getElementById('edit-country-id').value;
+      const name = document.getElementById('country-name-input').value.trim();
+      const subtitle = document.getElementById('country-subtitle-input').value.trim();
+
+      if (!name) {
+        showToast('請輸入國家或城市名稱喔！', true);
+        return;
+      }
+
+      if (id) {
+        const target = appState.countries.find((c) => c.id === id);
+        if (target) {
+          target.name = name;
+          target.subtitle = subtitle || '美好旅行回憶 ✨';
+          target.cover = tempCountryCover || target.cover;
+          target.updatedAt = Date.now();
+        }
+      } else {
+        appState.countries.unshift(
+          normalizeCountry({
+            id: 'country-' + Date.now(),
+            name,
+            subtitle: subtitle || '美好旅行回憶 ✨',
+            cover: tempCountryCover || DEFAULT_COVER_SVG
+          })
+        );
+      }
+
+      closeCountryModal();
+      renderCountriesGrid();
+      await persistNow(true, '✨ 國家相簿已儲存至本機資料庫！');
+    }
+
+    /**
+     * ==================== 7. 進入國家空間與四大分頁 ====================
+     */
+    function getActiveCountry() {
+      return appState.countries.find((c) => c.id === activeCountryId);
+    }
+
+    function enterCountrySpace(countryId) {
+      activeCountryId = countryId;
+      const country = getActiveCountry();
+      if (!country) return;
+
+      document.getElementById('active-country-title').textContent = country.name;
+      const homeStatus = document.getElementById('storage-status-badge')?.textContent || '● 已本機保存';
+      document.getElementById('active-country-subtitle').textContent = homeStatus;
+
+      document.getElementById('home-view').classList.add('hidden');
+      const detailView = document.getElementById('country-detail-view');
+      detailView.classList.remove('hidden');
+      detailView.style.display = 'flex';
+
+      switchTab('feed');
+      renderFeedPosts();
+      renderAlbumGallery();
+      loadCountryStoryDraft(country);
+      loadCountryFilterState(country);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function backToHome() {
+      await persistNow(false);
+      activeCountryId = null;
+      const detailView = document.getElementById('country-detail-view');
+      detailView.classList.add('hidden');
+      detailView.style.display = 'none';
+      document.getElementById('home-view').classList.remove('hidden');
+      renderCountriesGrid();
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      ['feed', 'story', 'filter', 'album'].forEach((name) => {
+        const panel = document.getElementById(`tab-panel-${name}`);
+        if (!panel) return;
+        if (name === tabName) {
+          panel.classList.remove('hidden');
+          panel.style.display = 'flex';
+        } else {
+          panel.classList.add('hidden');
+          panel.style.display = 'none';
+        }
+      });
+    }
+
+    /**
+     * ==================== 8. 分頁一：動態牆 ====================
+     */
+    async function handleFeedPhotosSelect(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      for (const f of files) {
+        try {
+          const compressed = await compressImageFile(f, 1280, 0.82);
+          tempFeedPhotos.push(compressed);
+        } catch (err) {
+          showToast(`❌ 照片壓縮失敗：${err.message}`, true);
+        }
+      }
+      event.target.value = '';
+      renderFeedUploadPreview();
+    }
+
+    function renderFeedUploadPreview() {
+      const wrap = document.getElementById('feed-upload-preview');
+      wrap.innerHTML = '';
+      tempFeedPhotos.forEach((src, idx) => {
+        const box = document.createElement('div');
+        box.className = 'thumb-box';
+        box.innerHTML = `
+          <img src="${src}" alt="預覽" />
+          <button type="button" class="thumb-remove" onclick="tempFeedPhotos.splice(${idx},1); renderFeedUploadPreview();">✕</button>
+        `;
+        wrap.appendChild(box);
+      });
+    }
+
+    async function publishFeedPost() {
+      const country = getActiveCountry();
+      if (!country) return;
+      const caption = document.getElementById('feed-caption-input').value.trim();
+      const location = document.getElementById('feed-location-input').value.trim();
+
+      if (!caption && tempFeedPhotos.length === 0) {
+        showToast('請輸入文字或選擇至少一張照片再發布喔！', true);
+        return;
+      }
+
+      const now = new Date();
+      const timeStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      country.feeds.unshift({
+        id: 'feed-' + Date.now(),
+        caption,
+        location,
+        photos: [...tempFeedPhotos],
+        createdAt: timeStr
+      });
+
+      document.getElementById('feed-caption-input').value = '';
+      document.getElementById('feed-location-input').value = '';
+      tempFeedPhotos = [];
+      renderFeedUploadPreview();
+      renderFeedPosts();
+      await persistNow(true, '✨ 動態已發布並寫入本機資料庫！');
+    }
+
+    function renderFeedPosts() {
+      const country = getActiveCountry();
+      const list = document.getElementById('feed-posts-list');
+      if (!country || !list) return;
+
+      if (country.feeds.length === 0) {
+        list.innerHTML = `<div class="cream-card" style="text-align:center; color:var(--text-muted); font-size:12.5px;">還沒有動態貼文，快在上方寫下第一篇旅行日記吧 🌸</div>`;
+        return;
+      }
+
+      list.innerHTML = '';
+      country.feeds.forEach((post) => {
+        const card = document.createElement('article');
+        card.className = 'feed-card';
+        const photosHtml = (post.photos && post.photos.length > 0)
+          ? `<div class="feed-photos-grid ${post.photos.length === 1 ? 'single' : ''}">
+              ${post.photos.map((p) => `<img src="${p}" alt="旅行照片" />`).join('')}
+            </div>`
+          : '';
+
+        card.innerHTML = `
+          <div class="feed-header">
+            <span>${post.location ? '📍 ' + escapeHtml(post.location) : '🌸 旅行日記'} · ${escapeHtml(post.createdAt || '')}</span>
+            <button type="button" class="btn-ghost" style="padding:3px 9px; font-size:11px; color:var(--danger-red);" onclick="confirmDeleteFeed('${post.id}')">刪除</button>
+          </div>
+          ${photosHtml}
+          ${post.caption ? `<p class="feed-caption">${escapeHtml(post.caption)}</p>` : ''}
+          <div class="longpress-overlay">
+            <div class="longpress-badge">⏳ 繼續按住 2 秒刪除此動態...</div>
+          </div>
+        `;
+
+        const overlay = card.querySelector('.longpress-overlay');
+        attachLongPressDelete(card, overlay, () => confirmDeleteFeed(post.id));
+        list.appendChild(card);
+      });
+    }
+
+    function confirmDeleteFeed(feedId) {
+      const country = getActiveCountry();
+      if (!country) return;
+      openDeleteConfirmModal('確定要刪除這篇動態嗎？', '刪除後將立即從本機資料庫移除。', () => {
+        country.feeds = country.feeds.filter((f) => f.id !== feedId);
+        renderFeedPosts();
+      });
+    }
+
+    /**
+     * ==================== 9. 分頁二：IG 限時動態 8 種風格編輯器 ====================
+     */
+    const storyState = createDefaultStoryDraft();
+    storyState.activeSlotIndex = 0;
+    let storyDragSetupDone = false;
+
+    const LAYOUT_SLOT_COUNTS = {
+      grid4: 4,
+      full: 1,
+      split2: 2,
+      mag3: 3,
+      scrapbook: 2,
+      frenchmag: 2,
+      polaroid2: 2,
+      filmstrip: 3
+    };
+
+    function loadCountryStoryDraft(country) {
+      const draft = country.storyDraft || createDefaultStoryDraft();
+      storyState.layout = draft.layout || 'grid4';
+      storyState.slots = [
+        draft.slots?.[0] || null,
+        draft.slots?.[1] || null,
+        draft.slots?.[2] || null,
+        draft.slots?.[3] || null
+      ];
+      storyState.text = draft.text ?? 'Sweet Memories ✨';
+      storyState.font = draft.font || `'Playfair Display', 'Noto Serif TC', serif`;
+      storyState.color = draft.color || '#FFFFFF';
+      storyState.fontSize = draft.fontSize || 22;
+      storyState.textXPercent = draft.textXPercent ?? 50;
+      storyState.textYPercent = draft.textYPercent ?? 78;
+
+      const input = document.getElementById('story-text-input');
+      const overlay = document.getElementById('story-text-overlay');
+      if (input) input.value = storyState.text;
+      if (overlay) {
+        overlay.textContent = storyState.text;
+        overlay.style.fontFamily = storyState.font;
+        overlay.style.color = storyState.color;
+        overlay.style.fontSize = storyState.fontSize + 'px';
+        overlay.style.left = storyState.textXPercent + '%';
+        overlay.style.top = storyState.textYPercent + '%';
+      }
+
+      if (!storyDragSetupDone) {
+        setupStoryTextDrag();
+        storyDragSetupDone = true;
+      }
+      setStoryLayout(storyState.layout, false);
+    }
+
+    function setStoryLayout(layoutName, shouldSave = true) {
+      storyState.layout = layoutName;
+      document.querySelectorAll('#story-layout-chips .chip-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.layout === layoutName);
+      });
+
+      const slotsLayer = document.getElementById('story-slots-layer');
+      const decorLayer = document.getElementById('story-decor-layer');
+      slotsLayer.className = `story-slots-layer layout-${layoutName}`;
+      slotsLayer.innerHTML = '';
+      decorLayer.innerHTML = '';
+
+      if (layoutName === 'frenchmag') {
+        decorLayer.innerHTML = `<div class="mag-masthead">VOYAGE JOURNAL</div>`;
+      } else if (layoutName === 'scrapbook') {
+        decorLayer.innerHTML = `
+          <span class="scrapbook-sticker" style="top:10px; left:14px;">🌸</span>
+          <span class="scrapbook-sticker" style="top:12px; right:16px;">📮</span>
+          <span class="scrapbook-sticker" style="bottom:12px; left:18px;">✨</span>
+        `;
+      }
+
+      const count = LAYOUT_SLOT_COUNTS[layoutName] || 4;
+      for (let i = 0; i < count; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'story-slot';
+        const imgSrc = storyState.slots[i];
+        if (imgSrc) {
+          slot.innerHTML = `<img src="${imgSrc}" alt="格子${i + 1}" />`;
+        } else {
+          slot.innerHTML = `<span class="story-slot-hint">＋ 照片 ${i + 1}</span>`;
+        }
+        slot.addEventListener('click', () => {
+          storyState.activeSlotIndex = i;
+          document.getElementById('story-slot-file-input').click();
+        });
+        slotsLayer.appendChild(slot);
+      }
+
+      if (shouldSave) scheduleAutoSave();
+    }
+
+    async function handleStorySlotFileChange(event) {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file, 1280, 0.84);
+        storyState.slots[storyState.activeSlotIndex] = compressed;
+        setStoryLayout(storyState.layout, false);
+        await persistNow(true, '✨ 限動照片已放入並自動存檔！');
+      } catch (err) {
+        showToast(`❌ 照片載入失敗：${err.message}`, true);
+      }
+    }
+
+    function applyStoryPresetText(txt) {
+      storyState.text = txt;
+      document.getElementById('story-text-input').value = txt;
+      document.getElementById('story-text-overlay').textContent = txt;
+      scheduleAutoSave();
+    }
+
+    function updateStoryTextContent(val) {
+      storyState.text = val;
+      document.getElementById('story-text-overlay').textContent = val;
+      scheduleAutoSave();
+    }
+
+    function setStoryFont(fontStr, btnEl) {
+      storyState.font = fontStr;
+      document.getElementById('story-text-overlay').style.fontFamily = fontStr;
+      document.querySelectorAll('.story-font-btn').forEach((b) => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      scheduleAutoSave();
+    }
+
+    function setStoryTextColor(hex) {
+      storyState.color = hex;
+      const overlay = document.getElementById('story-text-overlay');
+      overlay.style.color = hex;
+      overlay.style.textShadow = (hex === '#4A3538')
+        ? '0 1px 6px rgba(255,255,255,0.9)'
+        : '0 2px 10px rgba(74,53,56,0.55)';
+      scheduleAutoSave();
+    }
+
+    function setStoryTextSize(px) {
+      storyState.fontSize = Number(px);
+      document.getElementById('story-text-overlay').style.fontSize = px + 'px';
+      scheduleAutoSave();
+    }
+
+    function setupStoryTextDrag() {
+      const box = document.getElementById('story-canvas-box');
+      const overlay = document.getElementById('story-text-overlay');
+      let dragging = false;
+
+      const moveTo = (clientX, clientY) => {
+        const rect = box.getBoundingClientRect();
+        const xPct = Math.max(10, Math.min(90, ((clientX - rect.left) / rect.width) * 100));
+        const yPct = Math.max(8, Math.min(92, ((clientY - rect.top) / rect.height) * 100));
+        storyState.textXPercent = Math.round(xPct * 10) / 10;
+        storyState.textYPercent = Math.round(yPct * 10) / 10;
+        overlay.style.left = storyState.textXPercent + '%';
+        overlay.style.top = storyState.textYPercent + '%';
+      };
+
+      overlay.addEventListener('touchstart', (e) => {
+        dragging = true;
+        e.stopPropagation();
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (!dragging) return;
+        const t = e.touches[0];
+        moveTo(t.clientX, t.clientY);
+      }, { passive: true });
+
+      window.addEventListener('touchend', () => {
+        if (dragging) {
+          dragging = false;
+          scheduleAutoSave();
+        }
+      });
+
+      overlay.addEventListener('mousedown', (e) => {
+        dragging = true;
+        e.preventDefault();
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        moveTo(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (dragging) {
+          dragging = false;
+          scheduleAutoSave();
+        }
+      });
+    }
+
+    function loadImageElement(src) {
+      return new Promise((resolve) => {
+        if (!src) {
+          resolve(null);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function drawImageCover(ctx, img, x, y, w, h) {
+      if (!img) {
+        ctx.fillStyle = '#FCECEF';
+        ctx.fillRect(x, y, w, h);
+        return;
+      }
+      const imgRatio = img.width / img.height;
+      const boxRatio = w / h;
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (imgRatio > boxRatio) {
+        sw = img.height * boxRatio;
+        sx = (img.width - sw) / 2;
+      } else {
+        sh = img.width / boxRatio;
+        sy = (img.height - sh) / 2;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    }
+
+    async function exportStoryToPhone() {
+      try {
+        const W = 1080;
+        const H = 1920;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#FFF8F6';
+        ctx.fillRect(0, 0, W, H);
+
+        const imgs = await Promise.all(storyState.slots.map(loadImageElement));
+        const layout = storyState.layout;
+
+        if (layout === 'full') {
+          drawImageCover(ctx, imgs[0], 0, 0, W, H);
+        } else if (layout === 'grid4') {
+          // 四格 0px 零縫隙
+          drawImageCover(ctx, imgs[0], 0, 0, W / 2, H / 2);
+          drawImageCover(ctx, imgs[1], W / 2, 0, W / 2, H / 2);
+          drawImageCover(ctx, imgs[2], 0, H / 2, W / 2, H / 2);
+          drawImageCover(ctx, imgs[3], W / 2, H / 2, W / 2, H / 2);
+        } else if (layout === 'split2') {
+          drawImageCover(ctx, imgs[0], 0, 0, W, H / 2);
+          drawImageCover(ctx, imgs[1], 0, H / 2, W, H / 2);
+        } else if (layout === 'mag3') {
+          const topH = Math.round(H * 0.57);
+          drawImageCover(ctx, imgs[0], 0, 0, W, topH);
+          drawImageCover(ctx, imgs[1], 0, topH, W / 2, H - topH);
+          drawImageCover(ctx, imgs[2], W / 2, topH, W / 2, H - topH);
+        } else if (layout === 'scrapbook' || layout === 'polaroid2') {
+          ctx.fillStyle = '#FFF6EE';
+          ctx.fillRect(0, 0, W, H);
+          const padX = 84;
+          const cardW = W - padX * 2;
+          const cardH = 740;
+          [0, 1].forEach((idx) => {
+            const cy = idx === 0 ? 140 : 980;
+            ctx.save();
+            ctx.translate(W / 2, cy + cardH / 2);
+            ctx.rotate((idx === 0 ? -2 : 2) * Math.PI / 180);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.shadowColor = 'rgba(74,53,56,0.18)';
+            ctx.shadowBlur = 28;
+            ctx.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
+            ctx.shadowBlur = 0;
+            drawImageCover(ctx, imgs[idx], -cardW / 2 + 28, -cardH / 2 + 28, cardW - 56, cardH - 110);
+            ctx.restore();
+          });
+        } else if (layout === 'frenchmag') {
+          ctx.fillStyle = '#FAF5F0';
+          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = '#4A3538';
+          ctx.font = 'bold 68px Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('VOYAGE JOURNAL', W / 2, 125);
+          drawImageCover(ctx, imgs[0], 56, 175, W - 112, 820);
+          drawImageCover(ctx, imgs[1], 56, 1025, W - 112, 820);
+        } else if (layout === 'filmstrip') {
+          ctx.fillStyle = '#2C2224';
+          ctx.fillRect(0, 0, W, H);
+          const boxH = 560;
+          [0, 1, 2].forEach((idx) => {
+            drawImageCover(ctx, imgs[idx], 76, 65 + idx * 600, W - 152, boxH);
+          });
+        }
+
+        // 繪製文字層
+        if (storyState.text && storyState.text.trim()) {
+          const scaledFontSize = Math.round(storyState.fontSize * 4);
+          ctx.save();
+          ctx.font = `bold ${scaledFontSize}px sans-serif`;
+          ctx.fillStyle = storyState.color;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = (storyState.color === '#4A3538') ? 'rgba(255,255,255,0.85)' : 'rgba(74,53,56,0.55)';
+          ctx.shadowBlur = 20;
+          const tx = (storyState.textXPercent / 100) * W;
+          const ty = (storyState.textYPercent / 100) * H;
+          ctx.fillText(storyState.text, tx, ty);
+          ctx.restore();
+        }
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        await shareOrPreviewExportedImage(dataUrl, 'creamy-ig-story.jpg');
+      } catch (err) {
+        showToast(`❌ 匯出限動失敗：${err.message}`, true);
+      }
+    }
+
+    /**
+     * ==================== 10. 分頁三：網美濾鏡編輯器 ====================
+     */
+    const FILTER_PRESETS = [
+      { id: 'creamy', name: '🌸 日系奶油肌', params: { brightness: 108, contrast: 92, saturate: 105, sepia: 14, pink: 12 } },
+      { id: 'korean', name: '🧊 韓系清冷感', params: { brightness: 106, contrast: 96, saturate: 88, sepia: 4, pink: 5 } },
+      { id: 'peach', name: '🍑 初戀蜜桃粉', params: { brightness: 110, contrast: 94, saturate: 112, sepia: 10, pink: 22 } },
+      { id: 'french', name: '🥐 法式復古膠片', params: { brightness: 102, contrast: 106, saturate: 95, sepia: 26, pink: 8 } },
+      { id: 'latte', name: '☕ 焦糖拿鐵', params: { brightness: 104, contrast: 98, saturate: 92, sepia: 32, pink: 6 } },
+      { id: 'original', name: '✨ 原圖直出', params: { brightness: 100, contrast: 100, saturate: 100, sepia: 0, pink: 0 } },
+      { id: 'custom', name: '🎛️ 自訂調色', params: null }
+    ];
+
+    let activeFilterId = 'creamy';
+    let filterSourceImage = null;
+    let filterCurrentPhotoDataUrl = null;
+    let filterCompareBound = false;
+
+    function loadCountryFilterState(country) {
+      const f = country.filterState || createDefaultFilterState();
+      activeFilterId = f.activePreset || 'creamy';
+      filterCurrentPhotoDataUrl = f.photo || null;
+
+      if (!filterCompareBound) {
+        const btn = document.getElementById('compare-original-btn');
+        if (btn) {
+          const showOrig = () => renderFilteredCanvas(true);
+          const showFiltered = () => renderFilteredCanvas(false);
+          btn.addEventListener('mousedown', showOrig);
+          btn.addEventListener('mouseup', showFiltered);
+          btn.addEventListener('mouseleave', showFiltered);
+          btn.addEventListener('touchstart', (e) => { e.preventDefault(); showOrig(); }, { passive: false });
+          btn.addEventListener('touchend', showFiltered);
+        }
+        filterCompareBound = true;
+      }
+
+      const p = f.params || createDefaultFilterState().params;
+      document.getElementById('slider-brightness').value = p.brightness;
+      document.getElementById('slider-contrast').value = p.contrast;
+      document.getElementById('slider-saturate').value = p.saturate;
+      document.getElementById('slider-sepia').value = p.sepia;
+      document.getElementById('slider-pink').value = p.pink;
+      updateFilterSliderLabels();
+      renderFilterPresetButtons();
+
+      const img = new Image();
+      img.onload = () => {
+        filterSourceImage = img;
+        renderFilteredCanvas(false);
+      };
+      img.src = filterCurrentPhotoDataUrl || DEFAULT_SAMPLE_PHOTO;
+    }
+
+    function renderFilterPresetButtons() {
+      const wrap = document.getElementById('filter-presets-list');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      FILTER_PRESETS.forEach((preset) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip-btn' + (preset.id === activeFilterId ? ' active' : '');
+        btn.textContent = preset.name;
+        btn.onclick = () => applyFilterPreset(preset.id, true);
+        wrap.appendChild(btn);
+      });
+    }
+
+    function applyFilterPreset(presetId, shouldSave = true) {
+      activeFilterId = presetId;
+      const preset = FILTER_PRESETS.find((p) => p.id === presetId);
+      const p = preset?.params ? { ...preset.params } : { ...appState.customFilter };
+
+      document.getElementById('slider-brightness').value = p.brightness;
+      document.getElementById('slider-contrast').value = p.contrast;
+      document.getElementById('slider-saturate').value = p.saturate;
+      document.getElementById('slider-sepia').value = p.sepia;
+      document.getElementById('slider-pink').value = p.pink;
+
+      updateFilterSliderLabels();
+      renderFilterPresetButtons();
+      renderFilteredCanvas(false);
+      if (shouldSave) scheduleAutoSave();
+    }
+
+    function updateFilterSliderLabels() {
+      document.getElementById('val-brightness').textContent = document.getElementById('slider-brightness').value + '%';
+      document.getElementById('val-contrast').textContent = document.getElementById('slider-contrast').value + '%';
+      document.getElementById('val-saturate').textContent = document.getElementById('slider-saturate').value + '%';
+      document.getElementById('val-sepia').textContent = document.getElementById('slider-sepia').value + '%';
+      document.getElementById('val-pink').textContent = document.getElementById('slider-pink').value + '%';
+    }
+
+    function onFilterSliderChange() {
+      activeFilterId = 'custom';
+      appState.customFilter = {
+        brightness: Number(document.getElementById('slider-brightness').value),
+        contrast: Number(document.getElementById('slider-contrast').value),
+        saturate: Number(document.getElementById('slider-saturate').value),
+        sepia: Number(document.getElementById('slider-sepia').value),
+        pink: Number(document.getElementById('slider-pink').value)
+      };
+      updateFilterSliderLabels();
+      renderFilterPresetButtons();
+      renderFilteredCanvas(false);
+      scheduleAutoSave();
+    }
+
+    function resetFilterParams() {
+      applyFilterPreset('original', true);
+      showToast('已重設為原圖參數');
+    }
+
+    async function handleFilterPhotoUpload(event) {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file, 1280, 0.85);
+        filterCurrentPhotoDataUrl = compressed;
+        const img = new Image();
+        img.onload = async () => {
+          filterSourceImage = img;
+          renderFilteredCanvas(false);
+          await persistNow(true, '✨ 調色照片已保存至本機資料庫！');
+        };
+        img.src = compressed;
+      } catch (err) {
+        showToast(`❌ 照片載入失敗：${err.message}`, true);
+      }
+    }
+
+    function renderFilteredCanvas(showOriginal = false, targetCanvas = null) {
+      const canvas = targetCanvas || document.getElementById('filter-canvas');
+      if (!canvas || !filterSourceImage) return;
+
+      canvas.width = filterSourceImage.width;
+      canvas.height = filterSourceImage.height;
+      const ctx = canvas.getContext('2d');
+
+      if (showOriginal) {
+        ctx.filter = 'none';
+        ctx.drawImage(filterSourceImage, 0, 0);
+        return;
+      }
+
+      const b = document.getElementById('slider-brightness').value;
+      const c = document.getElementById('slider-contrast').value;
+      const s = document.getElementById('slider-saturate').value;
+      const sep = document.getElementById('slider-sepia').value;
+      const pink = Number(document.getElementById('slider-pink').value);
+
+      ctx.filter = `brightness(${b}%) contrast(${c}%) saturate(${s}%) sepia(${sep}%)`;
+      ctx.drawImage(filterSourceImage, 0, 0);
+      ctx.filter = 'none';
+
+      if (pink > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.fillStyle = `rgba(255, 192, 208, ${(pink / 100) * 0.55})`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+      }
+    }
+
+    async function exportFilteredPhotoToPhone() {
+      if (!filterSourceImage) return;
+      const offscreen = document.createElement('canvas');
+      renderFilteredCanvas(false, offscreen);
+      const dataUrl = offscreen.toDataURL('image/jpeg', 0.92);
+      await shareOrPreviewExportedImage(dataUrl, 'creamy-filtered-photo.jpg');
+    }
+
+    /**
+     * ==================== 11. iPhone 相簿匯出共用函式 ====================
+     */
+    async function shareOrPreviewExportedImage(dataUrl, filename) {
+      try {
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        const file = new File([blob], filename, { type: 'image/jpeg' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: 'Creamy Diary 照片儲存' });
+            showToast('✨ 已開啟分享選單，請點選「儲存影像」存入相簿！');
+            return;
+          } catch (err) {
+            if (err.name === 'AbortError') return;
+          }
+        }
+      } catch (e) {}
+
+      // 備援：開啟長按儲存預覽彈窗（iPhone Safari 長按圖片可直接儲存到相簿）
+      document.getElementById('exported-preview-img').src = dataUrl;
+      document.getElementById('image-save-modal').classList.add('is-open');
+    }
+
+    function closeImageSaveModal() {
+      document.getElementById('image-save-modal').classList.remove('is-open');
+    }
+
+    /**
+     * ==================== 12. 分頁四：三大分類相簿（人物 / 美食 / 風景） ====================
+     */
+    function switchAlbumCategory(cat) {
+      activeAlbumCategory = cat;
+      document.querySelectorAll('.album-cat-tabs .chip-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.cat === cat);
+      });
+      renderAlbumGallery();
+    }
+
+    async function handleAlbumPhotosUpload(event) {
+      const country = getActiveCountry();
+      const files = Array.from(event.target.files || []);
+      event.target.value = '';
+      if (!country || !files.length) return;
+
+      const d = new Date();
+      const dateStr = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+
+      for (const f of files) {
+        try {
+          const compressed = await compressImageFile(f, 1280, 0.82);
+          country.albums[activeAlbumCategory].unshift({
+            id: 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            src: compressed,
+            createdAt: dateStr
+          });
+        } catch (err) {
+          showToast(`❌ 照片上傳失敗：${err.message}`, true);
+        }
+      }
+
+      renderAlbumGallery();
+      await persistNow(true, `✨ 已新增 ${files.length} 張相片並寫入本機資料庫！`);
+    }
+
+    function renderAlbumGallery() {
+      const country = getActiveCountry();
+      const grid = document.getElementById('album-photos-grid');
+      if (!country || !grid) return;
+
+      document.getElementById('count-people').textContent = country.albums.people.length;
+      document.getElementById('count-food').textContent = country.albums.food.length;
+      document.getElementById('count-scenery').textContent = country.albums.scenery.length;
+
+      const photos = country.albums[activeAlbumCategory] || [];
+      if (photos.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1 / span 2; text-align:center; padding:28px 12px; color:var(--text-muted); font-size:12.5px; background:var(--bg-cream); border-radius:16px; border:1px dashed var(--border-pink);">此分類還沒有照片，點擊右上角「＋ 新增照片」收藏吧 🌸</div>`;
+        return;
+      }
+
+      grid.innerHTML = '';
+      photos.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'album-photo-card';
+        card.innerHTML = `
+          <img src="${item.src}" alt="相簿照片" />
+          <span class="album-photo-date">${escapeHtml(item.createdAt || '')}</span>
+          <button type="button" class="icon-circle-btn del" style="position:absolute; top:6px; right:6px; width:28px; height:28px; font-size:12px;" onclick="event.stopPropagation(); confirmDeleteAlbumPhoto('${item.id}')">🗑️</button>
+          <div class="longpress-overlay">
+            <div class="longpress-badge">⏳ 按住 2 秒刪除...</div>
+          </div>
+        `;
+        const overlay = card.querySelector('.longpress-overlay');
+        attachLongPressDelete(card, overlay, () => confirmDeleteAlbumPhoto(item.id));
+        grid.appendChild(card);
+      });
+    }
+
+    function confirmDeleteAlbumPhoto(photoId) {
+      const country = getActiveCountry();
+      if (!country) return;
+      openDeleteConfirmModal('確定要刪除這張照片嗎？', '刪除後將立即更新本機相簿存檔。', () => {
+        country.albums[activeAlbumCategory] = country.albums[activeAlbumCategory].filter((p) => p.id !== photoId);
+        renderAlbumGallery();
+      });
+    }
+
+    /**
+     * ==================== 13. 啟動初始化與內部邏輯驗證 ====================
+     */
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persist().catch(() => {});
+        }
+
+        await initDBWithTimeout(2500);
+        const existing = await loadStateFromStorage();
+
+        if (existing && existing.data && Array.isArray(existing.data.countries)) {
+          appState = {
+            schemaVersion: 1,
+            countries: existing.data.countries.map(normalizeCountry),
+            customFilter: existing.data.customFilter || appState.customFilter
+          };
+          const timeStr = formatTimeNow(existing.updatedAt || Date.now());
+          updateStorageStatusUI('saved', timeStr);
+          refreshStorageUsage(existing.byteLength || 0);
+        } else {
+          // 首次使用，將預設資料寫入並進行真實回讀驗證
+          await saveStateToStorage(appState);
+        }
+      } catch (err) {
+        console.error('[Init Storage Error]', err);
+        updateStorageStatusUI('error', err.message);
+      }
+
+      renderCountriesGrid();
+    });
+  </script>
+</body>
+</html>
